@@ -1,0 +1,111 @@
+<?xml version='1.0' encoding='utf-8'?>
+<policy version="0.2.0">
+  <enclaves>
+    <enclave path="/x2/joy">
+      <profiles>
+        <profile ns="/" node="joy_node">
+          <topics publish="ALLOW">
+            <topic>/joy</topic>
+            <topic>/rosout</topic>
+            <topic>/parameter_events</topic>
+          </topics>
+          <topics subscribe="ALLOW">
+            <topic>/parameter_events</topic>
+            <topic>/joy/set_feedback</topic>
+          </topics>
+          <services reply="ALLOW">
+            <service>/joy_node/describe_parameters</service>
+            <service>/joy_node/get_parameter_types</service>
+            <service>/joy_node/get_parameters</service>
+            <service>/joy_node/list_parameters</service>
+            <service>/joy_node/set_parameters</service>
+            <service>/joy_node/set_parameters_atomically</service>
+          </services>
+        </profile>
+      </profiles>
+    </enclave>
+    <enclave path="/x2/controller">
+      <profiles>
+        <profile ns="/" node="motion_control_node">
+          <topics publish="ALLOW">
+            <topic>/aima/hal/joint/arm/command</topic>
+            <topic>/aima/hal/joint/leg/command</topic>
+            <topic>/aima/hal/joint/head/command</topic>
+            <topic>/aima/hal/joint/waist/command</topic>
+            <topic>/rosout</topic>
+            <topic>/parameter_events</topic>
+          </topics>
+          <topics subscribe="ALLOW">
+            <topic>/parameter_events</topic>
+            <topic>/joy</topic>
+            <topic>/aima/hal/joint/arm/state</topic>
+            <topic>/aima/hal/joint/leg/state</topic>
+            <topic>/aima/hal/joint/head/state</topic>
+            <topic>/aima/hal/joint/waist/state</topic>
+            <topic>/aima/hal/imu/chest/state</topic>
+            <topic>/aima/hal/imu/torso/state</topic>
+          </topics>
+          <services reply="ALLOW">
+            <service>/motion_control_node/describe_parameters</service>
+            <service>/motion_control_node/get_parameter_types</service>
+            <service>/motion_control_node/get_parameters</service>
+            <service>/motion_control_node/list_parameters</service>
+            <service>/motion_control_node/set_parameters</service>
+            <service>/motion_control_node/set_parameters_atomically</service>
+          </services>
+        </profile>
+      </profiles>
+    </enclave>
+    <enclave path="/x2/sim">
+      <profiles>
+        <profile ns="/" node="aimrt_sim_node">
+          <topics publish="ALLOW">
+            <topic>/aima/hal/joint/arm/state</topic>
+            <topic>/aima/hal/joint/leg/state</topic>
+            <topic>/aima/hal/joint/head/state</topic>
+            <topic>/aima/hal/joint/waist/state</topic>
+            <topic>/aima/hal/imu/chest/state</topic>
+            <topic>/aima/hal/imu/torso/state</topic>
+            <topic>/aima/hal/odom/state</topic>
+            <topic>/aimrte/sm/node_state/pb_3Aaimdk_2Eprotocol_2ESmNodeStateChannel</topic>
+            <topic>/aima/hds/process/info/soc0</topic>
+            <topic>/rosout</topic>
+            <topic>/parameter_events</topic>
+          </topics>
+          <topics subscribe="ALLOW">
+            <topic>/parameter_events</topic>
+            <topic>/aima/hal/joint/arm/command</topic>
+            <topic>/aima/hal/joint/leg/command</topic>
+            <topic>/aima/hal/joint/head/command</topic>
+            <topic>/aima/hal/joint/waist/command</topic>
+            <topic>/aima/sim/option/command</topic>
+          </topics>
+          <services reply="ALLOW">
+            <!-- AimRT appends the process ID to its ROS node name. -->
+            <service>/aimrt_sim_node*/describe_parameters</service>
+            <service>/aimrt_sim_node*/get_parameter_types</service>
+            <service>/aimrt_sim_node*/get_parameters</service>
+            <service>/aimrt_sim_node*/list_parameters</service>
+            <service>/aimrt_sim_node*/set_parameters</service>
+            <service>/aimrt_sim_node*/set_parameters_atomically</service>
+            <service>/aimdk_2Eprotocol_2ESmNodeService/sim/ExecuteAction</service>
+            <service>/aimdk_2Eprotocol_2ESmNodeService/sim/ExecuteFallback</service>
+          </services>
+        </profile>
+      </profiles>
+    </enclave>
+    <enclave path="/x2/diagnostics">
+      <profiles>
+        <profile ns="/" node="_ros2cli">
+          <topics publish="ALLOW">
+            <topic>/rosout</topic>
+            <topic>/parameter_events</topic>
+          </topics>
+          <topics subscribe="ALLOW">
+            <topic>/joy</topic>
+          </topics>
+        </profile>
+      </profiles>
+    </enclave>
+  </enclaves>
+</policy>

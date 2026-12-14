@@ -1,0 +1,4 @@
+# generated from rosidl_cmake/cmake/rosidl_cmake-extras.cmake.in
+
+set(aimdk_msgs_IDL_FILES "msg/CommonRequest.idl;msg/CommonResponse.idl;msg/CommonState.idl;msg/CommonTaskResponse.idl;msg/MessageHeader.idl;msg/RequestHeader.idl;msg/ResponseHeader.idl;msg/DomainErrorState.idl;msg/JointCommand.idl;msg/JointCommandArray.idl;msg/JointState.idl;msg/JointStateArray.idl;msg/ModuleChannelInfo.idl;msg/ModuleResourceInfo.idl;msg/ModuleRpcInfo.idl;msg/ProcessInfo.idl;msg/ProcessResourceInfo.idl;msg/ThreadResourceInfo.idl")
+set(aimdk_msgs_INTERFACE_FILES "msg/CommonRequest.msg;msg/CommonResponse.msg;msg/CommonState.msg;msg/CommonTaskResponse.msg;msg/MessageHeader.msg;msg/RequestHeader.msg;msg/ResponseHeader.msg;msg/DomainErrorState.msg;msg/JointCommand.msg;msg/JointCommandArray.msg;msg/JointState.msg;msg/JointStateArray.msg;msg/ModuleChannelInfo.msg;msg/ModuleResourceInfo.msg;msg/ModuleRpcInfo.msg;msg/ProcessInfo.msg;msg/ProcessResourceInfo.msg;msg/ThreadResourceInfo.msg")

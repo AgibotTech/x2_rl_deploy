@@ -1,0 +1,53 @@
+ARG BASE_IMAGE=osrf/ros:humble-desktop-full
+FROM ${BASE_IMAGE}
+
+ARG APT_MIRROR
+ENV DEBIAN_FRONTEND=noninteractive \
+    RMW_IMPLEMENTATION=rmw_cyclonedds_cpp \
+    ROS_LOCALHOST_ONLY=1
+
+RUN if [ -n "$APT_MIRROR" ]; then \
+      sed -i -E "s@https?://(([a-z]+\.)?archive|security)\.ubuntu\.com/ubuntu@http://${APT_MIRROR}/ubuntu@g" /etc/apt/sources.list; \
+      for f in /etc/apt/sources.list.d/ros2.list /etc/apt/sources.list.d/ros2.sources; do \
+        if [ -f "$f" ]; then \
+          sed -i -E "s@https?://packages\.ros\.org/ros2/ubuntu@http://${APT_MIRROR}/ros2/ubuntu@g" "$f"; \
+        fi; \
+      done; \
+    fi \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends \
+      build-essential ca-certificates cmake curl libdw1 libeigen3-dev libfmt8 \
+      libgflags-dev libgl1 libgl1-mesa-dri libglx-mesa0 libjsoncpp25 libpcl-common1.12 \
+      libyaml-cpp-dev python3-colcon-common-extensions ros-humble-grid-map-msgs \
+      ros-humble-grid-map-ros ros-humble-joy ros-humble-rmw-cyclonedds-cpp ros-humble-sros2 \
+    && rm -rf /var/lib/apt/lists/*
+
+ARG ONNXRUNTIME_URL=""
+# 修正 ONNX Runtime 的 CMake 配置与压缩包内的库、头文件路径不一致的问题。
+RUN set -eu; \
+    archive=onnxruntime-linux-x64-1.23.2.tgz; \
+    sha256=1fa4dcaef22f6f7d5cd81b28c2800414350c10116f5fdd46a2160082551c5f9b; \
+    download() { \
+      curl -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 10 --max-time 120 \
+        -o /tmp/onnxruntime.tgz "$1" \
+      && printf '%s  %s\n' "$sha256" /tmp/onnxruntime.tgz | sha256sum -c -; \
+    }; \
+    if [ -n "$ONNXRUNTIME_URL" ]; then \
+      download "$ONNXRUNTIME_URL"; \
+    else \
+      download "https://github.com/microsoft/onnxruntime/releases/download/v1.23.2/$archive" \
+        || download "https://dl.photoprism.app/onnx/runtime/v1.23.2/$archive"; \
+    fi; \
+    mkdir -p /opt/onnxruntime \
+    && tar -xzf /tmp/onnxruntime.tgz --strip-components=1 -C /opt/onnxruntime \
+    && ln -sT lib /opt/onnxruntime/lib64 \
+    && test -f /opt/onnxruntime/lib64/libonnxruntime.so.1.23.2 \
+    && sed -i 's|${_IMPORT_PREFIX}/include/onnxruntime|${_IMPORT_PREFIX}/include|g' \
+      /opt/onnxruntime/lib/cmake/onnxruntime/onnxruntimeTargets.cmake \
+    && test -f /opt/onnxruntime/include/onnxruntime_cxx_api.h \
+    && rm /tmp/onnxruntime.tgz \
+    && printf '%s\n' /opt/onnxruntime/lib > /etc/ld.so.conf.d/onnxruntime.conf \
+    && ldconfig
+ENV CMAKE_PREFIX_PATH=/opt/onnxruntime
+WORKDIR /workspace
+CMD ["bash"]
